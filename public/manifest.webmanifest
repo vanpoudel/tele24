@@ -1,0 +1,11 @@
+{
+  "name": "Tele24 Teleprompter",
+  "short_name": "Tele24",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E7F6EE",
+  "theme_color": "#E7F6EE",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
