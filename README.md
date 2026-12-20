@@ -10,6 +10,20 @@ A calm, playful teleprompter. Save scripts in colourful folders, press **Roll it
 - **Controls:** tap the text or press Space to play or pause. ↑↓ change speed, + and − change size, ←→ jump, M mirrors, R goes back to the top, Esc exits. Most Bluetooth presentation remotes work too.
 - **Works offline** and can be installed to your home screen. The screen stays awake while you read.
 
+## Today's ideas (vidIQ + Claude)
+
+Press **✨ Today's ideas**. Tele24's Worker asks Claude to research what's going viral in your niche through vidIQ's MCP server (trending videos, outliers, transcripts, keyword research), then write original teleprompter scripts that borrow the angle and structure, never the words. Scripts land in a **Daily ideas** folder with research notes (why it's hot, source videos, claims to check before recording).
+
+It needs three secrets on the `tele24` Worker (Cloudflare dashboard → Workers → tele24 → Settings → Variables and Secrets):
+
+| Secret | Where it comes from |
+|---|---|
+| `ANTHROPIC_API_KEY` | console.anthropic.com → API keys |
+| `VIDIQ_API_KEY` | app.vidiq.com → Account Settings → MCP → create an API key |
+| `APP_PASSCODE` | any passcode you choose; you type it once in the app so nobody else can spend your credits |
+
+Optional: `CLAUDE_MODEL` (defaults to `claude-sonnet-5-5`). Each run uses vidIQ credits and Claude API tokens.
+
 ## Where your scripts live
 
 Scripts are stored in your browser on this device (IndexedDB). Use **Backup** to download a copy, and **Import** to bring it into another browser or computer.

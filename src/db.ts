@@ -20,6 +20,8 @@ export interface Script {
   folderId: string | null
   createdAt: number
   updatedAt: number
+  /** Research notes (sources, why it's trending). Shown in the editor, never on the prompter. */
+  notes?: string
 }
 
 export interface Backup {

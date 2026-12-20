@@ -19,6 +19,8 @@ import { Icon } from './components/Icon'
 import { Teli } from './components/Teli'
 import { Prompter } from './components/Prompter'
 import { Remote } from './components/Remote'
+import { IdeaStudio } from './components/IdeaStudio'
+import { type Idea, ideaNotes } from './ideas'
 import { openDisplayWindow } from './link'
 import { countWords, readTime } from './speed'
 
@@ -94,6 +96,7 @@ function Library() {
   const [query, setQuery] = useState('')
   const [playing, setPlaying] = useState<Script | null>(null)
   const [remote, setRemote] = useState<{ script: Script; placed: string | null } | null>(null)
+  const [studio, setStudio] = useState(false)
   const [pane, setPane] = useState<Pane>('scripts')
   const [folderDialog, setFolderDialog] = useState<Folder | 'new' | null>(null)
   const [confirm, setConfirm] = useState<{ title: string; body: string; action: () => void } | null>(null)
@@ -283,6 +286,35 @@ function Library() {
     setPlaying(s)
   }
 
+  const DAILY = 'Daily ideas'
+  const dailyFolder = folders.find((f) => f.name === DAILY)
+  const recentTitles = dailyFolder
+    ? scripts.filter((s) => s.folderId === dailyFolder.id).slice(0, 15).map((s) => s.title)
+    : []
+
+  async function saveIdeas(ideas: Idea[]): Promise<Script[]> {
+    let folder = dailyFolder
+    if (!folder) {
+      folder = { id: uid(), name: DAILY, color: 'butter', emoji: '🌟', createdAt: Date.now() }
+      await putFolder(folder)
+    }
+    const now = Date.now()
+    const made: Script[] = ideas.map((idea, i) => ({
+      id: uid(),
+      title: idea.title,
+      body: idea.script.trim(),
+      notes: ideaNotes(idea),
+      folderId: folder!.id,
+      createdAt: now + (ideas.length - i),
+      updatedAt: now + (ideas.length - i),
+    }))
+    for (const m of made) await putScript(m)
+    await refresh()
+    setFilter({ kind: 'folder', id: folder.id })
+    if (made[0]) setSelectedId(made[0].id)
+    return made
+  }
+
   async function sendToScreen(s: Script) {
     await flushSave()
     const { win, placed } = await openDisplayWindow(s.id)
@@ -314,6 +346,9 @@ function Library() {
           </div>
         </div>
         <div className="topbar__actions">
+          <button className="btn btn--mint ideas-btn" onClick={() => setStudio(true)} title="Find viral video ideas and get fresh scripts">
+            <span aria-hidden="true">✨</span> <span>Today’s ideas</span>
+          </button>
           <button className="btn btn--ghost" onClick={() => fileInput.current?.click()} title="Import a backup file">
             <Icon name="upload" /> <span className="hide-sm">Import</span>
           </button>
@@ -511,6 +546,24 @@ function Library() {
 
       {playing && <Prompter script={playing} onExit={() => setPlaying(null)} />}
 
+      {studio && (
+        <IdeaStudio
+          recentTitles={recentTitles}
+          saveIdeas={saveIdeas}
+          onClose={() => setStudio(false)}
+          onRoll={(sc) => {
+            setStudio(false)
+            setSelectedId(sc.id)
+            setPlaying(sc)
+          }}
+          onOpen={(sc) => {
+            setStudio(false)
+            setSelectedId(sc.id)
+            setPane('editor')
+          }}
+        />
+      )}
+
       {remote && (
         <Remote
           script={remote.script}
@@ -629,6 +682,13 @@ function Editor(props: {
           </button>
         )}
       </div>
+
+      {s.notes && (
+        <details className="notes">
+          <summary>🔎 Research notes</summary>
+          <pre className="notes__body">{s.notes}</pre>
+        </details>
+      )}
 
       <div className="editor__foot">
         <div className="stats">
